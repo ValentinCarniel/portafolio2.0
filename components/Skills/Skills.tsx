@@ -4,7 +4,6 @@ import {
   SiPython,
   SiFastapi,
   SiKotlin,
-  SiSharp,
   SiJavascript,
   SiTypescript,
   SiPostgresql,
@@ -39,7 +38,6 @@ const stackGroups: { key: "backend" | "data" | "workflow"; items: TechItem[] }[]
       { name: "Kotlin", icon: SiKotlin, color: "#a855f7" },
       { name: "TypeScript", icon: SiTypescript, color: "#3b82f6" },
       { name: "JavaScript", icon: SiJavascript, color: "#facc15" },
-      { name: "C#", icon: SiSharp, color: "#c084fc" },
     ],
   },
   {
