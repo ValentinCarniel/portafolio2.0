@@ -1,23 +1,17 @@
-import Navbar from "../components/Navbar/Navbar"
-import About from "../components/About/About"
-import Skills from "../components/Skills/Skills"
-import Tools from "../components/Tools/Tools"
-import Projects from "../components/Projects/Projects"
-import Contact from "../components/Contact/Contact"
-import Footer from "../components/Footer/Footer"
+import Hero from "@/components/Hero/Hero"
+import Projects from "@/components/Projects/Projects"
+import Services from "@/components/Services/Services"
+import Skills from "@/components/Skills/Skills"
+import Contact from "@/components/Contact/Contact"
 
-export default function Page() {
+export default function HomePage() {
   return (
-    <>
-      <Navbar />
-      <main className="min-h-screen text-white font-sans pt-8 pb-8 px-4 sm:px-6 md:px-8 flex flex-col items-center gap-4 sm:gap-6 md:gap-8" style={{ backgroundColor: 'var(--bg-color)' }}>
-        <About />
-        <Skills />
-        <Tools />
-        <Projects />
-        <Contact />
-      </main>
-      <Footer />
-    </>
+    <main className="px-4 sm:px-6 pb-12 flex flex-col items-center gap-12 sm:gap-16">
+      <Hero />
+      <Projects />
+      <Services />
+      <Skills />
+      <Contact />
+    </main>
   )
 }
