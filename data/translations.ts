@@ -72,6 +72,7 @@ export const translations = {
       viewCaseStudy: "Ver caso técnico",
       repo: "Código",
       demo: "Demo",
+      privateBadge: "Producción privada",
       screenshotsCount: (n: number) => `${n} ${n === 1 ? "captura" : "capturas"}`,
       categories: {
         all: "Todos",
@@ -96,6 +97,8 @@ export const translations = {
       categoryLabel: "Categoría",
       liveDemo: "Abrir demo",
       sourceCode: "Ver código en GitHub",
+      privateNotice:
+        "Sistema en producción real para cliente privado. Por seguridad y confidencialidad de la empresa, la URL de acceso y el repositorio no son públicos; todas las capturas usan datos ficticios.",
       galleryTitle: "Capturas de la aplicación",
       galleryHint: "Clic en la imagen para verla en pantalla completa",
       zoomLabel: "Ampliar",
@@ -212,6 +215,7 @@ export const translations = {
       viewCaseStudy: "Read write-up",
       repo: "Code",
       demo: "Live",
+      privateBadge: "Private production",
       screenshotsCount: (n: number) => `${n} ${n === 1 ? "screenshot" : "screenshots"}`,
       categories: {
         all: "All",
@@ -236,6 +240,8 @@ export const translations = {
       categoryLabel: "Category",
       liveDemo: "Open live app",
       sourceCode: "View on GitHub",
+      privateNotice:
+        "Running in daily production for a private client. To protect business data and confidentiality, the live URL and repository are not public; all screenshots use fictional data.",
       galleryTitle: "Application screenshots",
       galleryHint: "Click any screenshot to inspect full screen",
       zoomLabel: "Expand",

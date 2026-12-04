@@ -27,6 +27,7 @@ export type EngineeringDecision = {
 export type Project = {
   slug: string
   featured: boolean
+  isPrivate?: boolean
   year: string
   category: ProjectCategory
   title: string
@@ -225,89 +226,154 @@ export const projects: Project[] = [
     ],
   },
   {
-    slug: "tutorias-app",
+    slug: "gestion-vehicular-qr",
     featured: true,
-    year: "2025",
+    isPrivate: true,
+    year: "2026",
     category: "fullstack",
-    title: "Tutorías App",
+    title: "Gestión Vehicular & Stickers QR",
     role: {
-      es: "Backend & Full-Stack",
-      en: "Backend & Full-Stack",
+      es: "Backend, Arquitectura & App Android",
+      en: "Backend, Architecture & Android App",
     },
     tagline: {
-      es: "Aplicación web para organizar tutorías, usuarios y reservas de sesiones.",
-      en: "Web app for coordinating tutoring sessions, user roles, and bookings.",
+      es: "Sistema operativo en producción diaria para un taller automotor: órdenes en tiempo real, stickers QR imprimibles, presupuestos PDF y app Android.",
+      en: "Daily production workshop management system for an automotive repair business: real-time work orders, printable QR stickers, PDF quotes, and Android APK.",
     },
     shortDescription: {
-      es: "Sistema web de gestión de tutorías con control de usuarios, agenda de sesiones y seguimiento de estado.",
-      en: "Tutoring management web app with user roles, session scheduling, and status tracking.",
+      es: "Software privado en uso comercial diario (Web + APK Android) con aislamiento por sector técnico, fotos de inspección sin crashes OOM, stickers QR para el parabrisas y avisos automatizados por WhatsApp.",
+      en: "Private commercial production software (Web + Android APK) featuring technician-sector isolation, OOM-safe in-app camera capture, printable windshield QR stickers, and automated WhatsApp updates.",
     },
     problem: {
-      es: "Coordinar tutorías por mensajes sueltos o planillas suele generar choques de horarios y pérdida del historial de cada alumno.",
-      en: "Coordinating tutoring over scattered messages or spreadsheets easily causes double bookings and lost session history.",
+      es: "Un taller especializado con distintos sectores (inyección diésel y electrónica) necesitaba digitalizar la recepción de vehículos, registrar fotos del estado de ingreso, aislar los trabajos de cada técnico y entregarle al cliente un comprobante trazable con QR y presupuesto claro sin exponer datos internos.",
+      en: "A multi-sector automotive workshop (diesel injection & electronics) needed to digitize vehicle check-ins, capture inspection photos reliably on Android phones, isolate work orders per technician sector, and provide customers with scannable QR service stickers and clear PDF quotes.",
     },
     solution: {
-      es: "Modelé las entidades principales (usuarios, tutores y sesiones) con estados claros y endpoints REST para crear, editar y validar horarios desde una sola interfaz.",
-      en: "Modeled core domain entities (users, tutors, and sessions) with clear statuses and REST endpoints to create, update, and validate bookings in one place.",
+      es: "Diseñé y desplegué una plataforma multiplataforma (Web + APK Android con Capacitor) sincronizada en tiempo real con Firebase Realtime Database y Firebase Hosting. Incluye 5 etapas de seguimiento por vehículo, cámara integrada en la app, generación de stickers QR imprimibles con cálculo automático de próximo service, presupuestos vectorizados en PDF y 5 plantillas de WhatsApp.",
+      en: "Engineered and shipped a cross-platform Web + Capacitor Android app synced in real time via Firebase Realtime Database and Firebase Hosting. It covers 5-stage order tracking, an in-app camera capture workflow, printable windshield QR stickers with next-service mileage calculation, vectorized PDF quotes, and 5 structured WhatsApp notification templates.",
     },
     architecture: {
-      es: "Separación entre lógica de negocio, rutas REST y base de datos relacional, desplegado en Vercel.",
-      en: "Clean split between business logic, REST routes, and relational storage, deployed on Vercel.",
+      es: "Aplicación React 19 + TypeScript + Tailwind empaquetada para Android con Capacitor 8 (Gradle) y servida en web mediante Firebase Hosting. La persistencia en tiempo real corre sobre Firebase Realtime Database con saneamiento recursivo de payloads (cleanForFirebase), normalización defensiva de arrays de imágenes y rutas públicas separadas por nivel de privacidad (/qr/:id sin precios vs. /ficha/:id y /presupuesto/:id).",
+      en: "React 19 + TypeScript + Tailwind application packaged as an Android APK via Capacitor 8 (Gradle) and deployed to web on Firebase Hosting. Real-time persistence runs on Firebase Realtime Database with recursive payload sanitization (cleanForFirebase), defensive image-array normalization, and privacy-segmented public routes (/qr/:id without pricing vs. /ficha/:id and /presupuesto/:id).",
     },
+    decisions: [
+      {
+        title: {
+          es: "Doble ruta pública para proteger privacidad (/qr/:id vs /ficha/:id)",
+          en: "Split public routes for street-level privacy (/qr/:id vs /ficha/:id)",
+        },
+        detail: {
+          es: "Como el sticker QR pegado en el parabrisas puede escanearlo cualquier tercero en la calle, separé la ficha del QR (/qr/:id) para mostrar únicamente fotos, kilometraje, diagnóstico y repuestos instalados sin precios. El desglose financiero (/ficha/:id y PDF) solo se envía por WhatsApp al dueño.",
+          en: "Because a windshield QR sticker can be scanned by anyone on the street, /qr/:id displays only inspection photos, mileage, diagnosis, and installed parts—zero pricing. Full financial breakdowns (/ficha/:id and PDF) are only shared directly with the vehicle owner via WhatsApp.",
+        },
+      },
+      {
+        title: {
+          es: "Cámara in-app WebRTC + borrador anticaídas en Android",
+          en: "In-app WebRTC camera + crash-proof draft persistence on Android",
+        },
+        detail: {
+          es: "En celulares Motorola y Xiaomi con cámaras de 50–108MP, abrir la cámara externa disparaba el Low Memory Killer de Android y reiniciaba el WebView perdiendo el formulario. Lo resolví con un visor integrado vía getUserMedia, compresión Canvas a ~75KB y guardado síncrono del borrador de texto (<2KB) en localStorage antes de capturar.",
+          en: "On Motorola/Xiaomi phones with 50–108MP cameras, launching the external camera app triggered Android's Low Memory Killer and wiped in-progress check-in forms. I built an embedded getUserMedia camera modal with Canvas compression (~75KB) and synchronous <2KB text draft backup in localStorage.",
+        },
+      },
+      {
+        title: {
+          es: "Sanitización para Firebase RTDB y aislamiento estricto por sector",
+          en: "Firebase RTDB sanitization & strict sector isolation",
+        },
+        detail: {
+          es: "Implementé cleanForFirebase() para purgar propiedades undefined rechazadas por RTDB (como kilometraje de egreso aún vacío), normalización defensiva de arrays que RTDB devuelve como objetos indexados, y bloqueo por rol para que cada mecánico vea y cree órdenes solo de su sector.",
+          en: "Built recursive cleanForFirebase() sanitization to strip undefined fields rejected by RTDB, defensive normalization for photo arrays returned as indexed objects, and role-level isolation so technicians only see and create orders for their own department.",
+        },
+      },
+    ],
     highlights: {
       es: [
-        "Separación de roles entre tutores y estudiantes.",
-        "Creación, edición y seguimiento de estado de cada sesión.",
-        "Validaciones consistentes en las operaciones CRUD.",
-        "Demo online desplegada en Vercel.",
+        "En uso comercial real todos los días; por seguridad y confidencialidad del negocio, la URL de producción, los datos y el repositorio se mantienen privados (capturas generadas con datos ficticios).",
+        "Resolución inteligente de enlaces públicos al compartir por WhatsApp desde el APK Android, filtrando orígenes internos capacitor:// y localhost.",
+        "Presupuestos vectorizados en PDF generados con jsPDF + AutoTable y vista A4 responsiva imprimible.",
+        "Control nativo de Safe Areas e insets en Android 14/15 (WindowInsetsCompat en MainActivity.java) e iOS Safari.",
       ],
       en: [
-        "Role separation between tutors and students.",
-        "Session creation, updates, and lifecycle status tracking.",
-        "Consistent validation across CRUD operations.",
-        "Live demo hosted on Vercel.",
+        "Running in daily commercial production; to protect business data and privacy, production URLs, credentials, and source code remain private (all screenshots use fictional demo data).",
+        "Public URL resolver for WhatsApp sharing from the Android APK, filtering out internal capacitor:// and localhost WebView origins.",
+        "Vectorized PDF quote generation using jsPDF + AutoTable alongside a responsive A4 print view.",
+        "Native Android 14/15 edge-to-edge Safe Area handling (WindowInsetsCompat in MainActivity.java) and iOS Safari insets.",
       ],
     },
     metrics: [
       {
-        value: "CRUD + Auth",
-        label: { es: "Usuarios y roles", en: "Users & roles" },
+        value: "Web + APK",
+        label: { es: "Capacitor 8 Android", en: "Capacitor 8 Android" },
       },
       {
-        value: "REST",
-        label: { es: "API estructurada", en: "Structured API" },
+        value: "Firebase",
+        label: { es: "RTDB + Hosting en vivo", en: "RTDB + Live Hosting" },
       },
       {
-        value: "Live",
-        label: { es: "Online en Vercel", en: "Live on Vercel" },
+        value: "Privado",
+        label: { es: "Uso comercial diario", en: "Daily commercial use" },
       },
     ],
-    stack: ["JavaScript", "TypeScript", "API REST", "SQL", "Vercel"],
-    repoLink: "https://github.com/ValentinCarniel/Tutorias_app",
-    demoLink: "https://tutorias-app-demo.vercel.app",
-    coverImage: "/projects/tutorias-app/cover.svg",
+    stack: [
+      "TypeScript",
+      "React",
+      "Capacitor",
+      "Android",
+      "Firebase RTDB",
+      "Firebase Hosting",
+      "Tailwind CSS",
+      "jsPDF",
+      "QRCode",
+    ],
+    coverImage: "/projects/gestion-vehicular/dashboard.png",
     screenshots: [
       {
-        src: "/projects/tutorias-app/cover.svg",
+        src: "/projects/gestion-vehicular/dashboard.png",
         alt: {
-          es: "Vista previa de Tutorías App",
-          en: "Tutorías App preview",
+          es: "Tablero de órdenes de trabajo de Gestión Vehicular con datos ficticios",
+          en: "Workshop work-orders dashboard with sanitized demo data",
         },
         caption: {
-          es: "Vista general del panel de gestión de sesiones y tutores.",
-          en: "Overview of session and tutor management.",
+          es: "Tablero operativo con patentes Mercosur, barra de progreso en 5 etapas, aislamiento por sector y accesos rápidos a Sticker QR, WhatsApp y PDF. (Capturas sanitizadas con datos ficticios).",
+          en: "Operational board with license plates, 5-stage progress bars, sector isolation, and quick actions for QR Sticker, WhatsApp, and PDF. (Sanitized demo data).",
         },
         aspect: "desktop",
       },
       {
-        src: "/projects/tutorias-app/sessions.svg",
+        src: "/projects/gestion-vehicular/sticker-qr.png",
         alt: {
-          es: "Flujo de entidades y endpoints de Tutorías App",
-          en: "Entity and endpoint flow for Tutorías App",
+          es: "Generador de sticker imprimible de parabrisas con código QR",
+          en: "Printable windshield QR service sticker generator",
         },
         caption: {
-          es: "Esquema de entidades y contratos REST del sistema.",
-          en: "Core domain entities and REST API contracts.",
+          es: "Generador de sticker físico para el parabrisas con cálculo automático del próximo kilometraje de service y código QR enlazado a la vista pública sin precios.",
+          en: "Printable windshield sticker generator with automatic next-service mileage calculation and QR linked to the price-free public inspection view.",
+        },
+        aspect: "desktop",
+      },
+      {
+        src: "/projects/gestion-vehicular/qr-mobile.png",
+        alt: {
+          es: "Vista móvil pública al escanear el código QR del vehículo",
+          en: "Public mobile view when scanning the vehicle QR sticker",
+        },
+        caption: {
+          es: "Ficha digital móvil (/qr/:id) accesible desde cualquier celular sin instalar app: kilometraje, motivo de ingreso, diagnóstico, repuestos instalados y fotos sin exponer montos.",
+          en: "Mobile digital record (/qr/:id) accessible with no app install: mileage, intake reason, technical diagnosis, installed parts, and photos without exposing pricing.",
+        },
+        aspect: "desktop",
+      },
+      {
+        src: "/projects/gestion-vehicular/architecture.png",
+        alt: {
+          es: "Arquitectura técnica de Gestión Vehicular con Capacitor, Firebase RTDB y rutas QR",
+          en: "Technical architecture diagram with Capacitor, Firebase RTDB, and QR routing",
+        },
+        caption: {
+          es: "Resumen arquitectónico: app Android + Web, sincronización con Firebase RTDB, rutas segmentadas por privacidad y problemas reales de producción resueltos.",
+          en: "Architecture overview: Android + Web client, Firebase RTDB sync, privacy-segmented routes, and real production edge cases solved.",
         },
         aspect: "desktop",
       },

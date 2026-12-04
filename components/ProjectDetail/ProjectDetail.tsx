@@ -7,6 +7,7 @@ import {
   HiArrowRight,
   HiArrowTopRightOnSquare,
   HiCheck,
+  HiLockClosed,
 } from "react-icons/hi2"
 import { useLanguage } from "@/context/LanguageContext"
 import ProjectGallery from "@/components/ProjectGallery/ProjectGallery"
@@ -61,6 +62,15 @@ export default function ProjectDetail({
           <span>{project.year}</span>
           <span>·</span>
           <span>{project.role[lang]}</span>
+          {project.isPrivate && (
+            <>
+              <span>·</span>
+              <span className="inline-flex items-center gap-1 text-emerald-400">
+                <HiLockClosed className="w-3.5 h-3.5" />
+                <span>{t.projects.privateBadge}</span>
+              </span>
+            </>
+          )}
         </div>
 
         <div className="max-w-3xl">
@@ -72,31 +82,43 @@ export default function ProjectDetail({
           </p>
         </div>
 
+        {/* Private Production Security Notice */}
+        {project.isPrivate && (
+          <div className="flex items-start gap-3 rounded-xl border border-emerald-500/25 bg-emerald-500/[0.07] px-4 py-3.5 max-w-3xl">
+            <HiLockClosed className="w-4 h-4 text-emerald-400 mt-0.5 shrink-0" />
+            <p className="text-xs sm:text-sm text-emerald-200/90 leading-relaxed">
+              {t.caseStudy.privateNotice}
+            </p>
+          </div>
+        )}
+
         {/* Actions */}
-        <div className="flex flex-wrap items-center gap-3">
-          {project.demoLink && (
-            <a
-              href={project.demoLink}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="inline-flex items-center gap-2 px-5 py-2.5 rounded-lg bg-red-600 hover:bg-red-500 text-white font-medium text-sm sm:text-base transition-colors"
-            >
-              <span>{t.caseStudy.liveDemo}</span>
-              <HiArrowTopRightOnSquare className="w-4 h-4" />
-            </a>
-          )}
-          {project.repoLink && (
-            <a
-              href={project.repoLink}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="inline-flex items-center gap-2 px-5 py-2.5 rounded-lg bg-white/[0.04] hover:bg-white/[0.08] border border-white/15 text-zinc-100 font-medium text-sm sm:text-base transition-colors"
-            >
-              <SiGithub className="w-4 h-4" />
-              <span>{t.caseStudy.sourceCode}</span>
-            </a>
-          )}
-        </div>
+        {(project.demoLink || project.repoLink) && (
+          <div className="flex flex-wrap items-center gap-3">
+            {project.demoLink && (
+              <a
+                href={project.demoLink}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center gap-2 px-5 py-2.5 rounded-lg bg-red-600 hover:bg-red-500 text-white font-medium text-sm sm:text-base transition-colors"
+              >
+                <span>{t.caseStudy.liveDemo}</span>
+                <HiArrowTopRightOnSquare className="w-4 h-4" />
+              </a>
+            )}
+            {project.repoLink && (
+              <a
+                href={project.repoLink}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center gap-2 px-5 py-2.5 rounded-lg bg-white/[0.04] hover:bg-white/[0.08] border border-white/15 text-zinc-100 font-medium text-sm sm:text-base transition-colors"
+              >
+                <SiGithub className="w-4 h-4" />
+                <span>{t.caseStudy.sourceCode}</span>
+              </a>
+            )}
+          </div>
+        )}
 
         {/* Key Facts */}
         <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 pt-4">

@@ -6,6 +6,7 @@ import { SiGithub } from "react-icons/si"
 import {
   HiArrowRight,
   HiArrowTopRightOnSquare,
+  HiLockClosed,
   HiPhoto,
 } from "react-icons/hi2"
 import { useLanguage } from "@/context/LanguageContext"
@@ -95,6 +96,12 @@ export default function ProjectCard({ project }: ProjectCardProps) {
           </Link>
 
           <div className="flex items-center gap-1.5">
+            {project.isPrivate && !project.demoLink && !project.repoLink && (
+              <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md bg-emerald-500/10 border border-emerald-500/25 text-[11px] font-mono text-emerald-300">
+                <HiLockClosed className="w-3 h-3" />
+                <span>{t.projects.privateBadge}</span>
+              </span>
+            )}
             {project.repoLink && (
               <a
                 href={project.repoLink}
