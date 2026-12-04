@@ -78,7 +78,7 @@ export const translations = {
         all: "Todos",
         backend: "Backend & API",
         fullstack: "Full-Stack",
-        ai: "IA & Automatización",
+        mobile: "Android & Kotlin",
       },
       archiveTitle: "Proyectos",
       archiveSubtitle:
@@ -221,7 +221,7 @@ export const translations = {
         all: "All",
         backend: "Backend & API",
         fullstack: "Full-Stack",
-        ai: "AI & Automation",
+        mobile: "Android & Kotlin",
       },
       archiveTitle: "Projects",
       archiveSubtitle:

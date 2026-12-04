@@ -28,7 +28,7 @@ export default function ProjectsCatalog() {
     })
   }, [category, selectedTech])
 
-  const categories: CategoryFilter[] = ["all", "backend", "fullstack", "ai"]
+  const categories: CategoryFilter[] = ["all", "backend", "fullstack", "mobile"]
 
   return (
     <main className="w-full max-w-[1140px] mx-auto px-4 sm:px-6 pt-8 sm:pt-12 pb-16 space-y-8 animate-fade-up">

@@ -5,7 +5,7 @@ export type LocalizedText = {
   en: string
 }
 
-export type ProjectCategory = "backend" | "fullstack" | "ai"
+export type ProjectCategory = "backend" | "fullstack" | "mobile"
 
 export type ProjectScreenshot = {
   src: string
@@ -61,7 +61,7 @@ export const projects: Project[] = [
     slug: "aplicocv",
     featured: true,
     year: "2026",
-    category: "fullstack",
+    category: "backend",
     title: "AplicoCV",
     role: {
       es: "Backend & Full-Stack",
@@ -380,87 +380,154 @@ export const projects: Project[] = [
     ],
   },
   {
-    slug: "chatbot-ai",
+    slug: "stock-llaves-qr",
     featured: true,
-    year: "2025",
-    category: "ai",
-    title: "Chatbot AI",
+    isPrivate: true,
+    year: "2026",
+    category: "mobile",
+    title: "Gestión de Stock & Etiquetas QR",
     role: {
-      es: "Backend & Integración IA",
-      en: "Backend & AI Integration",
+      es: "Kotlin / Android & Firebase Sync",
+      en: "Kotlin / Android & Firebase Sync",
     },
     tagline: {
-      es: "Asistente conversacional conectado a OpenAI GPT a través de un backend intermedio en FastAPI.",
-      en: "Conversational assistant connected to OpenAI GPT via a FastAPI backend proxy.",
+      es: "App Android nativa en Kotlin y Jetpack Compose desplegada en producción con Firebase, descargable como APK (lista para Google Play Store), con foto individual por llave, escáner QR y pedidos al proveedor.",
+      en: "Native Kotlin & Jetpack Compose Android app deployed in production with Firebase, distributable as an APK (Google Play Store ready), featuring per-key photography, live QR scanning, and supplier orders.",
     },
     shortDescription: {
-      es: "Backend proxy en Python/FastAPI para consumir la API de OpenAI de forma segura sin exponer credenciales en el navegador, junto a un chat web.",
-      en: "Python/FastAPI backend proxy for calling the OpenAI API safely without exposing keys in the browser, paired with a web chat interface.",
+      es: "App Android nativa en producción (v2.7) conectada a Firebase y descargable como APK (lista para Play Store): cada llave, placa y contactor tiene su propia foto sincronizada, búsqueda por SKU/chip/OEM, escáner QR (CameraX + ML Kit) y pedidos por WhatsApp/PDF.",
+      en: "Production native Android app (v2.7) backed by Firebase and packaged as an installable APK (Play Store ready): individual synced photos for every key/part, SKU/chip/OEM search, CameraX + ML Kit QR scanner, and WhatsApp/PDF restock orders.",
     },
     problem: {
-      es: "Llamar a la API de OpenAI directamente desde el navegador expone la API key y no permite controlar prompts de sistema ni errores de forma centralizada.",
-      en: "Calling OpenAI directly from client-side code leaks API keys and prevents centralized system prompts or error handling.",
+      es: "Controlar cientos de carcasas, llaves con chip, placas de telemando y contactores en bolsitas y cajas físicas generaba faltantes imprevistos, confusiones visuales entre modelos muy parecidos y pedidos manuales lentos al proveedor.",
+      en: "Managing hundreds of key shells, transponder keys, remote boards, and ignition switches across physical bins caused unexpected stockouts, visual mix-ups between similar key models, and slow manual supplier ordering.",
     },
     solution: {
-      es: "Armé una capa intermedia en FastAPI que guarda las credenciales en variables de entorno, maneja el contexto de la conversación y devuelve respuestas limpias al cliente web.",
-      en: "Built a FastAPI middleware layer that keeps secrets in server environment variables, manages conversation context, and returns clean responses to the web client.",
+      es: "Desarrollé una app Android nativa en Kotlin + Jetpack Compose (Material 3) compilada como APK instalable (lista para publicar en Google Play Store) y desplegada en producción con Firebase. Cada llave y repuesto guarda su propia fotografía sincronizada en la nube, opera offline-first sobre SQLite y genera etiquetas QR físicas para escanear y ajustar stock en un toque.",
+      en: "Built a native Kotlin + Jetpack Compose (Material 3) Android app packaged as an installable APK (ready for Google Play Store release) and deployed in production with Firebase. Every key and part stores its own cloud-synced photo, runs offline-first on SQLite, and prints physical QR labels for instant scan-to-adjust stock tracking.",
     },
     architecture: {
-      es: "Proxy REST en Python/FastAPI con manejo de secretos vía .env y frontend liviano desplegado en GitHub Pages.",
-      en: "Python/FastAPI REST proxy with environment-based secrets and a lightweight frontend deployed on GitHub Pages.",
+      es: "App Android nativa en Kotlin (SDK 24–35) con Jetpack Compose, Navigation Compose y Coil para carga optimizada de la fotografía de cada llave/repuesto. Combina SQLite local (offline-first) con sincronización en producción sobre Firebase mediante OkHttp 4 + Gson (incluyendo imágenes en Base64/URI), CameraX 1.4 + ML Kit para escaneo QR y ZXing + AndroidX PrintHelper para etiquetas físicas.",
+      en: "Native Kotlin Android app (SDK 24–35) with Jetpack Compose, Navigation Compose, and Coil for fast photo rendering on every key and part. Pairs local offline-first SQLite with production Firebase cloud sync via OkHttp 4 + Gson (including synced images), CameraX 1.4 + ML Kit live QR scanning, and ZXing + AndroidX PrintHelper physical labels.",
     },
+    decisions: [
+      {
+        title: {
+          es: "Offline-first en SQLite + sincronización en producción con Firebase",
+          en: "Offline-first SQLite + production Firebase cloud sync",
+        },
+        detail: {
+          es: "El inventario tiene que responder en milisegundos incluso si falla el Wi-Fi del depósito. Toda lectura y movimiento impacta primero en SQLite local y sincroniza productos, fotografías individuales y movimientos entre todos los celulares mediante Firebase, con sanitización defensiva del modelo (Product.sanitized).",
+          en: "Inventory lookups must respond instantly even when workshop Wi-Fi drops. Every read and update writes locally to SQLite first and syncs products, individual photos, and stock movements across phones via Firebase, backed by defensive model sanitization (Product.sanitized).",
+        },
+      },
+      {
+        title: {
+          es: "Foto individual por llave/repuesto y dominio adaptativo (u. vs paq.)",
+          en: "Per-key photography & adaptive domain model (units vs packs)",
+        },
+        detail: {
+          es: "Cada llave, placa o contactor almacena su propia foto (visible en tarjetas, ficha técnica y pedidos al proveedor por WhatsApp), eliminando errores al identificar carcasas o fichas similares. Además, la UI adapta campos y unidades dinámicamente por sección: Llaves (u.), Placas (paq.) y Contactores (u.).",
+          en: "Every key, board, or ignition switch stores its own photo (shown across catalog cards, detail views, and WhatsApp supplier orders), preventing look-alike part mistakes. Forms and units also adapt per section: Keys (units), Boards (packs), and Ignition Switches (units).",
+        },
+      },
+      {
+        title: {
+          es: "APK nativo listo para Play Store + escaneo QR con CameraX y ML Kit",
+          en: "Play Store-ready native APK + CameraX & ML Kit QR scanning",
+        },
+        detail: {
+          es: "La app se distribuye como APK instalable con actualizaciones in-place sin perder fotos ni historial (y arquitectura Android nativa lista para subir a Google Play Store). Cada bolsa física lleva su etiqueta QR generada con ZXing para sumar o descontar stock al instante.",
+          en: "Distributed as an installable Android APK supporting seamless in-place updates without losing photos or history (and structured natively for Google Play Store publication). Each physical bag carries a ZXing QR label for one-tap scan-to-adjust inventory.",
+        },
+      },
+    ],
     highlights: {
       es: [
-        "API key de OpenAI resguardada únicamente del lado del servidor.",
-        "Manejo de historial conversacional y prompts de sistema desde el backend.",
-        "Control de errores y estados de carga en la interfaz de chat.",
+        "Desplegada en producción con Firebase y en uso comercial diario (v2.7); por seguridad y confidencialidad del negocio, la base real y el APK/repositorio se mantienen privados (capturas generadas con datos ficticios).",
+        "Distribuible como APK Android instalable y preparada arquitectónicamente para publicación en Google Play Store.",
+        "Fotografía individual para cada llave, placa y contactor (renderizada con Coil y sincronizada en la nube entre dispositivos, e incluida al enviar pedidos al proveedor por WhatsApp).",
+        "Escáner QR en vivo con CameraX 1.4 + ML Kit, etiquetas físicas con ZXing + AndroidX PrintHelper e historial auditable de movimientos (StockMovement) + reporte PDF de stock mínimo.",
       ],
       en: [
-        "OpenAI API key kept strictly server-side.",
-        "Conversation history and system prompts managed from the backend.",
-        "Graceful loading and error states in the chat UI.",
+        "Deployed in production with Firebase and used daily in commercial operations (v2.7); to protect business data, live sync endpoints and source code remain private (screenshots use fictional data).",
+        "Distributable as an installable Android APK and structured natively for publication on the Google Play Store.",
+        "Individual product photo for every key, remote board, and ignition switch—loaded with Coil, synced across devices in the cloud, and attached automatically to WhatsApp supplier orders.",
+        "Live CameraX 1.4 + ML Kit QR scanner, ZXing + AndroidX PrintHelper bag/box labels, auditable StockMovement history, and low-stock PDF replenishment reports.",
       ],
     },
     metrics: [
       {
-        value: "FastAPI",
-        label: { es: "Proxy seguro", en: "Secure proxy" },
+        value: "APK · Play Ready",
+        label: { es: "Kotlin + Compose v2.7", en: "Kotlin + Compose v2.7" },
       },
       {
-        value: "OpenAI",
-        label: { es: "Integración GPT", en: "GPT integration" },
+        value: "Firebase + SQLite",
+        label: { es: "En producción · Sync", en: "Production · Cloud Sync" },
       },
       {
-        value: "Live",
-        label: { es: "Demo publicada", en: "Live demo" },
+        value: "QR + Fotos",
+        label: { es: "Foto por llave y ML Kit", en: "Per-key photo & ML Kit" },
       },
     ],
-    stack: ["Python", "FastAPI", "OpenAI", "API REST", "JavaScript"],
-    repoLink: "https://github.com/ValentinCarniel/Chatbot-Ai",
-    demoLink: "https://ValentinCarniel.github.io/Chatbot-Ai/",
-    coverImage: "/projects/chatbot-ai/cover.svg",
+    stack: [
+      "Kotlin",
+      "Jetpack Compose",
+      "Android",
+      "Firebase",
+      "SQLite",
+      "CameraX",
+      "ML Kit",
+      "ZXing QR",
+      "OkHttp",
+    ],
+    coverImage: "/projects/stock-llaves-qr/catalog.png",
     screenshots: [
       {
-        src: "/projects/chatbot-ai/cover.svg",
+        src: "/projects/stock-llaves-qr/catalog.png",
         alt: {
-          es: "Interfaz de Chatbot AI",
-          en: "Chatbot AI interface",
+          es: "Catálogo de stock con foto individual por llave y ficha de repuesto en app Kotlin Jetpack Compose",
+          en: "Inventory catalog with individual key photos and part detail screen in Kotlin Jetpack Compose app",
         },
         caption: {
-          es: "Vista de chat conectada al endpoint backend en FastAPI.",
-          en: "Chat UI connected to the FastAPI backend endpoint.",
+          es: "Catálogo multicategoría (Llaves, Placas, Contactores) con foto individual por artículo sincronizada en Firebase, búsqueda por SKU/marca/chip/OEM y ajuste rápido +/-. (Datos ficticios).",
+          en: "Multi-section catalog (Keys, Boards, Ignition Switches) with Firebase-synced photos on every item, SKU/brand/chip/OEM search, and quick +/- stock controls. (Fictional data).",
         },
         aspect: "desktop",
       },
       {
-        src: "/projects/chatbot-ai/pipeline.svg",
+        src: "/projects/stock-llaves-qr/qr-scanner.png",
         alt: {
-          es: "Flujo de arquitectura entre frontend, FastAPI y OpenAI",
-          en: "Architecture flow between frontend, FastAPI, and OpenAI",
+          es: "Escáner QR en vivo con CameraX y ML Kit junto a etiquetas imprimibles ZXing",
+          en: "Live CameraX + ML Kit QR scanner and printable ZXing storage labels",
         },
         caption: {
-          es: "Flujo del proxy backend para proteger credenciales y controlar prompts.",
-          en: "Backend proxy flow protecting credentials and orchestrating prompts.",
+          es: "Escáner QR con CameraX + ML Kit para registrar salidas/ingresos en 1 toque y etiquetas físicas generadas con ZXing + Android PrintHelper.",
+          en: "CameraX + ML Kit QR scanner for one-tap stock adjustments alongside physical bag/box labels generated with ZXing + Android PrintHelper.",
+        },
+        aspect: "desktop",
+      },
+      {
+        src: "/projects/stock-llaves-qr/low-stock.png",
+        alt: {
+          es: "Módulo de alertas de stock mínimo y pedidos al proveedor por WhatsApp y PDF",
+          en: "Low-stock alert screen and WhatsApp/PDF supplier replenishment order",
+        },
+        caption: {
+          es: "Alertas de stock mínimo con cantidades sugeridas por unidad/paquete y exportación directa del pedido en PDF o WhatsApp adjuntando la foto de cada llave/repuesto.",
+          en: "Low-stock alerts with unit/pack reorder quantities and one-tap export to PDF or WhatsApp attaching each key/part photo.",
+        },
+        aspect: "desktop",
+      },
+      {
+        src: "/projects/stock-llaves-qr/architecture.png",
+        alt: {
+          es: "Arquitectura Android nativa en Kotlin, Jetpack Compose, SQLite y Firebase en producción",
+          en: "Native Android architecture with Kotlin, Jetpack Compose, SQLite, and production Firebase",
+        },
+        caption: {
+          es: "Arquitectura offline-first desplegada en producción con Firebase, distribuible como APK y lista para Play Store.",
+          en: "Offline-first architecture deployed in production with Firebase, distributable as an APK and Play Store ready.",
         },
         aspect: "desktop",
       },
